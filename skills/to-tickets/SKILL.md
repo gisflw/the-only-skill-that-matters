@@ -1,9 +1,9 @@
 ---
-name: to-issues
+name: to-tickets
 description: Break a plan, spec, or the current conversation into GitHub issues with native blocking relationships, published after approval.
 ---
 
-# To Issues
+# To Tickets
 
 Break a plan, spec, or conversation into a set of **tickets**, each declaring the tickets that **block** it.
 
