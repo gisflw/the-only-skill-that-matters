@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Issues"
+  short_description: "Split a specification into GitHub issues"
+policy:
+  allow_implicit_invocation: false
