@@ -45,6 +45,7 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: this ticket's scope and verifiable outcome
 - **Acceptance criteria**: observable conditions for completion
+- **Model** and **Reasoning effort** for the implementation agent. Use the user's selections or recommend concrete settings suited to the task. Include both settings in the proposal for approval.
 
 Show which tickets can start concurrently and how that changes as blockers complete. Include the destination repository and parent issue if applicable.
 
@@ -80,6 +81,11 @@ The verifiable outcome and scope of this ticket. State an interface, data bounda
 ## Blocked by
 
 - A reference to each blocking ticket, or "None (can start immediately)". Omit this section when blockers were set as native edges.
+
+## Implementation agent
+
+- **Model:** <model to use when spawning the agent>
+- **Reasoning effort:** <reasoning effort to use when spawning the agent>
 
 </issue-template>
 
