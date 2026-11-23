@@ -1,4 +1,4 @@
-# Codex skills
+# Simple SWE skills adapted for structured consistency with minimal overhead
 
 A personal collection adapted from Matt Pocock's Skills for Real Engineers at upstream commit `abeeaf9`. [Upstream collection](https://github.com/mattpocock/skills/tree/abeeaf95660ba9e8b7c753eb38f441ca707a8823)
 
