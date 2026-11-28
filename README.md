@@ -1,45 +1,105 @@
-# Simple SWE skills adapted for structured consistency with minimal overhead
+This is just to register a skill for my workflows. After trying several different hyped skill sets, such as:
 
-A personal collection adapted from Matt Pocock's Skills for Real Engineers at upstream commit `abeeaf9`. [Upstream collection](https://github.com/mattpocock/skills/tree/abeeaf95660ba9e8b7c753eb38f441ca707a8823)
+- [GSD](https://github.com/gsd-build/get-shit-done)
+- [oh-my-codex](https://github.com/Yeachan-Heo/oh-my-codex)
+- [AI Superpowers](https://github.com/obra/superpowers)
+- [Matt Pocock's skills](https://github.com/mattpocock/skills), especially [grill-me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md)
+- [EGM](https://github.com/google/elephant-goldfish-model)
+- Some other SDD workflows
 
-## Skills
+and comparing them with going straight to a stronger agent, I realized these workflows gave me similar or worse results. They burned more tokens, drained my mental energy, and made implementation cycles painfully slow. I spent too much time managing the workflow itself.
 
-| Skill | When to use it | Adaptation |
+The only skill I currently use with good results is [delegate-research](skills/delegate-research/SKILL.md). It tells the main agent to delegate read-only investigations of unfamiliar code, libraries, documentation, and architecture when a summary is enough. Independent investigations can run in parallel, and the main agent uses their findings to continue the task.
+
+The research below helps explain why I settled on this workflow. My read-only rule is a practical choice informed by this research. Investigating a library or tracing a subsystem can produce a useful summary without requiring agents to coordinate edits. When a decision needs exact code, constraints, or earlier tool results, the main agent should inspect that evidence directly.
+
+## Single-agent vs multi-agent performance
+
+[Capable language models can outgrow the benefits of collaboration](https://www.nature.com/articles/s42256-026-01268-y) — Nature Machine Intelligence, July 2026.
+
+- 260 configurations across six benchmarks and five agent architectures.
+- Controlled computational budgets.
+- Stronger single agents progressively outgrow the benefits of collaboration.
+- Single-agent baseline performance is the strongest predictor of whether collaboration helps or hurts.
+
+[AsynCodeBench: Benchmarking Collaboration of Asynchronous Multi-Agent Systems in Software Engineering](https://arxiv.org/abs/2609.32662) — September 2026.
+
+- Evaluates collaboration and dependency resolution across real software repositories.
+- Stronger coding capabilities do not necessarily translate into stronger coordination capabilities.
+- Cross-agent dependencies introduce additional failure modes.
+
+[When Are Parallel Subagents Effective for Coding? An Empirical Study on Repository Construction](https://arxiv.org/abs/2611.33893) — November 25, 2026.
+
+- Parallel subagents improved test pass rates by only 1–5 percentage points on randomly selected tasks, at up to 3.8× the cost.
+- Delegation was more beneficial for difficult tasks, context saturation, insufficient self-checking and modular implementations.
+- Stronger single agents reduced the benefits of delegation.
+
+[When Sub-Agents Work in Parallel: The Promises and Pitfalls of Dynamic Concurrency in Long-Horizon Coding Tasks](https://arxiv.org/abs/2610.10263) — Li et al., October 2026.
+
+- 354 tasks and 2,124 executions across Codex, Claude Code and Kimi Code.
+- Compares dynamic subagent delegation against execution without delegation.
+- Identifies 13 concurrency-specific failure modes.
+
+## When delegation makes sense
+
+[Scaling Inference-Time Compute with Teams of Coding Agents](https://arxiv.org/abs/2610.17471) — Cohere, October 2026. ([Research blog with charts](https://cohere.com/blog/lessons-from-scaling-teams-of-frontier-coding-agents))
+
+- Compares planning-only and full delegation on ProgramBench using asynchronous agent teams.
+- Delegating exploration and planning achieved equivalent performance to delegating all stages at approximately half the cost.
+
+| Delegation on ProgramBench | Test pass rate | Cost |
 | --- | --- | --- |
-| [grill-me](skills/grill-me/SKILL.md) | Design decisions are still open. | Inlines upstream `grilling`. Inspect the repo first, ask questions in dependency order, and recommend answers. Scale questioning to the decision and keep the discussion in chat. |
-| [to-spec](skills/to-spec/SKILL.md) | The requirements are agreed and should become a GitHub specification issue. | Keeps upstream's problem, solution, decisions, and scope sections. Uses requirements and acceptance criteria where user stories would be forced, and records validation without a mandatory test-seam discussion. Show the complete issue for approval before publishing. |
-| [to-tickets](skills/to-tickets/SKILL.md) | A spec or plan needs multiple independently verifiable tasks. | Keeps the upstream ticket template, expand–contract guidance, and native GitHub sub-issues and blockers. Supports both vertical and horizontal tasks. Show the work that can run concurrently and propose a model and reasoning effort for each ticket before approval. |
-| [implement](skills/implement/SKILL.md) | An agreed specification is ready for implementation. | Starts from upstream `implement-spec`. Spawn one implementation agent for a spec without tickets, or use an integration branch and isolated workers for a spec with tickets. Workers choose their implementation method and run repository checks before independent review. |
-| [code-review](skills/code-review/SKILL.md) | Local changes, a branch, or a PR need independent review. | Keeps two fresh review contexts and separate Standards and Spec reports. Reviews the actual local or PR diff, uses linked requirements, and reports actionable findings. Review is read-only. |
-| [pr](skills/pr/SKILL.md) | Reviewed changes need a PR description or authorized publication. | Keeps Summary, Evidence, and Merge Danger. Adds linked issues and material limitations. Use visuals when they help. Publish only when authorized. |
+| Planning-only | 63.6% | $249 |
+| Full delegation | 63.2% | $510 |
 
-## Workflows
+I made a similar choice by delegating investigation and keeping implementation with the main agent. In this experiment, extending delegation to every stage roughly doubled the cost without improving the result.
 
-### From an open design to an agreed spec
+[When to Use Subagents](https://arxiv.org/abs/2609.19759) — Yuan et al., September 2026, revised November 2026.
 
-Start with `$grill-me` when choices remain open. For example, a hydrology change might need agreement on the reference dataset and numeric tolerance before anyone can define what counts as a passing result.
+- Delegation benefits tasks that can be decomposed into independent components.
+- Tightly coupled tasks are better handled by a single agent.
+- Increasing agent count or recursion depth does not reliably improve results.
 
-Once the design is settled, use `$to-spec` to prepare a GitHub specification issue with those acceptance criteria and the validation method. After approval, the GitHub issue is the durable spec. If the requirements are already agreed, start with `$to-spec`. If a GitHub issue already serves as the spec, start from that issue.
+For my workflow, independence is a useful reason to delegate. Adding more agents or more layers of delegation needs to earn its cost.
 
-### Implement a spec without tickets
+[PerspectiveGap: A Benchmark for Multi-Agent Orchestration Prompting](https://arxiv.org/abs/2606.08878) — June 2026.
 
-Invoke `$implement` with the spec and the intended base branch. Supply a model and reasoning effort for the implementation agent, or the operator will ask for whichever value is missing. It spawns one implementation agent, then uses `code-review` for the independent Standards and Spec reviews. The worker addresses findings and the branch is revalidated before delivery.
+- Evaluates 27 models across 110 orchestration scenarios.
+- Identifies difficulties in assigning roles and transferring relevant context.
+- Demonstrates that coding capability and orchestration capability are distinct.
 
-For example, a spec to correct the units in a single export can go directly to `$implement` once it states the expected units and how to verify them.
+## Delegation across stronger and weaker models
 
-### Implement a spec with tickets
+I also care about which model holds the overall context and makes the decisions. I read these results as a reason to choose the models' roles carefully.
 
-1. Use `$to-tickets` with the spec issue. Review the scope, acceptance criteria, blockers, model, and reasoning effort for each ticket. On approval, the skill publishes the tickets and records GitHub's native relationships. [GitHub relationship operations](skills/to-tickets/references/github-relationships.md)
-2. Use `$implement` with the spec issue and selected base. The operator creates an integration branch from that base and spawns the ready workers with the model and reasoning effort recorded on each ticket. Each worker gets its own branch and worktree. If a ticket's settings are missing or unavailable, the operator asks before starting that ticket.
-3. As workers finish, their branches merge into the integration branch. Dependent tickets start once their prerequisites are available. For example, a numerical regression check can depend on both a reference-data ticket and an algorithm change, while those two tickets can run concurrently if they share an agreed interface.
-4. If PR publication is authorized, `implement` uses `pr` to open one draft PR after the first worker merge. After integrated review, fixes, and validation, it updates the draft and marks it ready. The user decides whether to merge it into the selected base.
+[Can AI Models Direct Each Other? Organizational Structure as a Probe into Training Limitations](https://arxiv.org/abs/2603.26458) — March 2026.
 
-### Review or deliver existing changes
+SWE-bench Lite results across 200 software engineering tasks:
 
-Invoke `$code-review` directly for staged or unstaged changes, a branch, or an existing PR. Provide a spec or issue when it is hard to infer from the change. The Standards reviewer checks correctness, architecture, maintainability, security, and regressions. The Spec reviewer checks requirements, acceptance criteria, scope, and test adequacy.
+| Configuration | Success rate |
+| --- | --- |
+| Strong manager + weak worker | 62% |
+| Strong single agent | 60% |
+| Weak single agent | 44% |
+| Weak manager + weak worker | 42% |
 
-Invoke `$pr` to prepare a description with the actual validation evidence and merge risks. Explicitly authorize publication if you want it pushed and opened. Use ordinary issue references for partial work or a PR into a feature branch. Closing references apply only when the PR completes the issue and targets the default branch.
+The stronger manager's main contribution came from structured exploration and planning, rather than implementation review. I take this as a reason to keep a capable agent responsible for understanding the problem and directing the work.
 
-## Attribution
+## How I apply this in my workflow
 
-The collection carries Matt Pocock's MIT license. The PR visual guidance comes from Dex Horthy's `show-me` skill via Matt Pocock's upstream PR skill. [License](LICENSE) · [Upstream PR credits](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/engineering/pr/CREDITS.md)
+This is how I translate the evidence into my own working preferences. The table includes situations where I would consider delegation; the skill I currently keep is limited to read-only investigation.
+
+| Activity                            | Preferred approach                           |
+| ----------------------------------- | -------------------------------------------- |
+| Codebase exploration                | Parallel delegation                          |
+| External research                   | Parallel delegation                          |
+| Independent context gathering       | Parallel delegation                          |
+| Architectural investigation         | Delegate exploration                         |
+| Context synthesis                   | Main agent                                   |
+| Planning and decision-making        | Main agent                                   |
+| Tightly coupled implementation      | Single strong agent                          |
+| Independent, modular implementation | Selective delegation                         |
+| Verification and review             | Selective delegation                         |
+| Architectural documentation         | Delegate investigation; centralize synthesis |
+
+The three papers most relevant to my decision are [Capable language models can outgrow the benefits of collaboration](https://www.nature.com/articles/s42256-026-01268-y), [Scaling Inference-Time Compute with Teams of Coding Agents](https://arxiv.org/abs/2610.17471), and [When to Use Subagents](https://arxiv.org/abs/2609.19759).

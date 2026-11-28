@@ -1,0 +1,5 @@
+interface:
+  display_name: "Delegate Research"
+  short_description: "Delegate unfamiliar research to read-only sub-agents"
+policy:
+  allow_implicit_invocation: true
